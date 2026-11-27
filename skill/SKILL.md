@@ -259,6 +259,11 @@ Swapping the component id alone leaves every instance rendering with empty
 values and reports no error, so properties are paired on label and type and the
 run refuses if any cannot be mapped.
 
+To add a new instance, read the component's property ids with `wf call
+components get-properties`, write `<wf-component>` markup with a fresh
+`data-w-id`, and copy any image or link value's shape from one already stored
+rather than guessing it. The steps are in components.md.
+
 Read [components.md](references/components.md) for the storage format, the
 refusals, and what the command deliberately leaves alone.
 

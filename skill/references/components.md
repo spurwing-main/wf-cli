@@ -6,6 +6,7 @@
 - How an instance is stored
 - wf components used
 - wf components migrate
+- Add a new instance
 - The property-id trap
 - What this does not do
 
@@ -65,7 +66,45 @@ collection and item.
   every property value is still present. An unprovable write is
   `WF_WRITE_UNVERIFIED`.
 
-## The property-id trap
+## Add a new instance
+
+There is no command for this yet. Write the markup into the rich-text field with an
+item update, built from the component's own property list.
+
+1. **Read the property ids and types.** `<wf-prop name>` must hold the property's
+   id, and the API reports them:
+
+   ```bash
+   wf call components get-properties --p site_id=<siteId> --p component_id=<componentId>
+   ```
+
+2. **Write one `<wf-component>` per instance**, in the place in the field's HTML
+   where it should appear:
+
+   ```html
+   <wf-component data-w-id="<new uuid>" component-id="<componentId>" name="Step">
+     <wf-prop name="<propertyId>" label="Title" type="text">Plan</wf-prop>
+     <wf-prop name="<propertyId>" label="Body" type="richtext"><p>What we did.</p></wf-prop>
+   </wf-component>
+   ```
+
+   - Give every new instance its own fresh UUID as `data-w-id`. Reusing an
+     existing instance's id edits that instance instead of adding one.
+   - Use `type="text"` for plain text and `type="richtext"` for HTML.
+   - Leave out a property to keep the component's default for it.
+   - Keep every other `<wf-component>` in the field exactly as it was read.
+
+3. **Copy any other property type from a stored value.** Image, link and other
+   non-text properties have no plain-text form to guess. Read an item where an
+   instance of the same component already has that property set, and reuse the
+   exact shape. If none exists, set it once in Webflow's CMS editor, read the
+   field back, and copy that.
+
+4. **Read the item back** after the write. Check that each new instance is
+   present with every property you set, and that `wf components used <siteId>`
+   counts it.
+
+
 
 This is the failure the command is built to prevent.
 
